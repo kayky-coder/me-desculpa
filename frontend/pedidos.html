@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Pedidos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 15px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+        }
+        .login-overlay.escondido {
+            display: none;
+        }
+        .login-caixa {
+            background-color: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+        }
+        .login-caixa h1 {
+            margin-top: 0;
+        }
+        .login-caixa input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #0f3460;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin: 15px 0;
+            font-family: 'Nunito', sans-serif;
+        }
+        .login-caixa button {
+            background-color: #f4a300;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .login-caixa button:hover {
+            background-color: #ffb52e;
+            transform: scale(1.05);
+        }
+        
+        .login-erro {
+            color: #ff6b6b;
+            font-size: 14px;
+            min-height: 18px;
+            margin: 0;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: #f4a300;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #888;
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        .resumo {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .resumo-card {
+            background-color: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 16px;
+            padding: 20px 30px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .resumo-card .numero {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 32px;
+            color: #f4a300;
+            display: block;
+        }
+
+        .resumo-card .rotulo {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .lista-pedidos {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .pedido {
+            background-color: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.1s, border-color 0.2s;
+        }
+
+        .pedido:hover {
+            transform: scale(1.02);
+            border-color: #f4a300;
+        }
+
+        .pedido-info {
+            text-align: left;
+        }
+
+        .pedido-nome {
+            font-weight: 700;
+            font-size: 17px;
+            color: #fff;
+        }
+
+        .pedido-data {
+            color: #888;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .pedido-preco {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 22px;
+            color: #f4a300;
+            white-space: nowrap;
+            margin-left: 15px;
+        }
+
+        .mensagem {
+            text-align: center;
+            color: #888;
+            margin-top: 40px;
+            font-size: 18px;
+        }
+
+        .erro {
+            color: #ff6b6b;
+        }
+
+        .modal-fundo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-fundo.aberto {
+            display: flex;
+        }
+        .modal-caixa {
+            background-color: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 18px;
+            padding: 28px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-caixa p {
+            color: #e0e0e0;
+            font-size: 17px;
+            margin: 0 0 22px 0;
+        }
+        .modal-botoes {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .botao-confirmar {
+            background-color: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .botao-cancelar {
+            background-color: #0f3460;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .aviso-toast {
+            display: inline-block;
+            margin-top: 20px;
+            background-color: #16213e;
+            border: 1px solid #f4a300;
+            color: #f4a300;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .aviso-toast.aparecendo {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+  
+    <div class="login-overlay" id="login-overlay">
+        <div class="login-caixa">
+            <h1>🔒 Área Restrita</h1>
+            <p>Digite a chave para acessar o painel</p>
+            <input type="password" id="campo-senha" placeholder="Chave secreta" onkeydown="if(event.key==='Enter'){entrar()}">
+            <button onclick="entrar()">Entrar</button>
+            <p class="login-erro" id="login-erro"></p>
+        </div>
+    </div>
+
+    <h1>🎁 Painel de Pedidos</h1>
+    <p class="subtitulo">Os mimos que ela escolheu</p>
+    <div style="text-align: center; margin-bottom: 20px;">
+        <button onclick="abrirConfirmacao()" style="background-color: #e74c3c; color: #fff; border: none; border-radius: 12px; padding: 10px 20px; font-family: 'Nunito', sans-serif; font-weight: 700; cursor: pointer;"> Resetar saldo</button>
+    </div>
+    <div class="resumo" id="resumo" style="display: none;">
+        <div class="resumo-card">
+            <span class="numero" id="total-pedidos">0</span>
+            <span class="rotulo">pedidos</span>
+        </div>
+        <div class="resumo-card">
+            <span class="numero" id="total-gasto">R$ 0</span>
+            <span class="rotulo">total gasto</span>
+        </div>
+    </div>
+
+    <div class="lista-pedidos" id="lista-pedidos"></div>
+
+    <p class="mensagem" id="mensagem">Carregando...</p>
+
+    <div class="modal-fundo" id="modal-confirmar">
+        <div class="modal-caixa">
+            <p>Tem certeza que quer resetar o saldo para 500 e apagar as compras?</p>
+            <div class="modal-botoes">
+                <button class="botao-confirmar" onclick="confirmarReset()">Sim, resetar</button>
+                <button class="botao-cancelar" onclick="fecharConfirmacao()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="aviso-toast" id="aviso-toast"></div>
+
+    <script>
+        
+        let chave = "";
+
+        async function entrar() {
+            chave = document.getElementById("campo-senha").value;
+            const loginErro = document.getElementById("login-erro");
+
+            try {
+                const resposta = await fetch("http://localhost:8080/compras", {
+                    headers: { "X-Chave-Secreta": chave }
+                });
+
+                if (!resposta.ok) {
+                    loginErro.textContent = "Chave incorreta.";
+                    return;
+                }
+
+                // chave certa: esconde o login e mostra o painel
+                document.getElementById("login-overlay").classList.add("escondido");
+                carregarPedidos();
+            } catch (erro) {
+                console.error("Erro ao conectar:", erro);
+                loginErro.textContent = "Erro ao conectar com o servidor.";
+            }
+        }
+
+        async function carregarPedidos() {
+            const mensagem = document.getElementById("mensagem");
+
+            try {
+                const resposta = await fetch("http://localhost:8080/compras", {
+                    headers: { "X-Chave-Secreta": chave }
+                });
+
+                // se a chave estiver errada, o back responde 401
+                if (!resposta.ok) {
+                    mensagem.textContent = "Acesso negado. Chave incorreta.";
+                    mensagem.classList.add("erro");
+                    return;
+                }
+
+                const pedidos = await resposta.json();
+
+                // se não houver pedidos
+                if (pedidos.length === 0) {
+                    mensagem.textContent = "Nenhum pedido ainda.";
+                    return;
+                }
+
+                // monta a lista de pedidos e calcula o total
+                let html = "";
+                let totalGasto = 0;
+
+                for (let i = 0; i < pedidos.length; i++) {
+                    const p = pedidos[i];
+                    totalGasto = totalGasto + p.preco;
+
+                    html = html
+                        + "<div class='pedido'>"
+                        +   "<div class='pedido-info'>"
+                        +     "<div class='pedido-nome'>" + p.nome + "</div>"
+                        +     "<div class='pedido-data'>" + formatarData(p.dataHora) + "</div>"
+                        +   "</div>"
+                        +   "<div class='pedido-preco'>R$ " + p.preco + "</div>"
+                        + "</div>";
+                }
+
+                document.getElementById("lista-pedidos").innerHTML = html;
+
+                // preenche o resumo
+                document.getElementById("total-pedidos").textContent = pedidos.length;
+                document.getElementById("total-gasto").textContent = "R$ " + totalGasto;
+                document.getElementById("resumo").style.display = "flex";
+
+                mensagem.style.display = "none";
+
+            } catch (erro) {
+                console.error("Erro ao carregar pedidos:", erro);
+                mensagem.textContent = "Erro ao conectar com o servidor. Ele está rodando?";
+                mensagem.classList.add("erro");
+            }
+        }
+
+        // transforma "2026-06-21T19:04:17" em "21/06/2026 às 19:04 pra eu entender as horas dissokkkkk"
+        function formatarData(dataIso) {
+            if (!dataIso) {
+                return "data desconhecida";
+            }
+            const data = new Date(dataIso);
+            const dia = String(data.getDate()).padStart(2, "0");
+            const mes = String(data.getMonth() + 1).padStart(2, "0");
+            const ano = data.getFullYear();
+            const hora = String(data.getHours()).padStart(2, "0");
+            const min = String(data.getMinutes()).padStart(2, "0");
+            return dia + "/" + mes + "/" + ano + " às " + hora + ":" + min;
+        }
+    
+        function abrirConfirmacao() {
+            document.getElementById("modal-confirmar").classList.add("aberto");
+        }
+
+        function fecharConfirmacao() {
+            document.getElementById("modal-confirmar").classList.remove("aberto");
+        }
+
+        function mostrarAviso(texto) {
+            const toast = document.getElementById("aviso-toast");
+            toast.textContent = texto;
+            toast.classList.add("aparecendo");
+            setTimeout(function () {
+                toast.classList.remove("aparecendo");
+            }, 3000);
+        }
+
+        async function confirmarReset() {
+            fecharConfirmacao();
+            try {
+                const resposta = await fetch("http://localhost:8080/resetar", {
+                    method: "POST",
+                    headers: { "X-Chave-Secreta": chave }
+                });
+                if (!resposta.ok) {
+                    mostrarAviso("Não foi possível resetar.");
+                    return;
+                }
+                mostrarAviso("Saldo resetado! 🌻");
+                setTimeout(function () {
+                    location.reload();
+                }, 1500);
+            } catch (erro) {
+                console.error("Erro ao resetar:", erro);
+                mostrarAviso("Erro ao conectar com o servidor.");
+            }
+        }
+            
+        
+    </script>
+</body>
+</html>

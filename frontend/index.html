@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Me Desculpa?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #FFD93D;
+            color: #333;
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            width: 90%;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: #f4a300;
+        }
+
+        .frase-personagem {
+            color: #777;
+            font-style: italic;
+        }
+
+        img {
+            display: block;
+            margin: 0 auto;
+        }
+
+        input[type="range"] {
+            width: 80%;
+            margin: 15px 0;
+            accent-color: #f4a300;
+            cursor: pointer;
+        }
+
+        .nivel-label {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            color: #f4a300;
+        }
+
+        button {
+            background-color: #FFD93D;
+            color: #5c4300;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            margin: 8px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #f4a300;
+            transform: scale(1.05);
+        }
+
+        .card {
+            transition: opacity 0.4s ease;
+        }
+        .card.escondendo {
+            opacity: 0;
+        }
+
+        .barra-saldo-fundo {
+            width: 80%;
+            max-width: 300px;
+            height: 14px;
+            background-color: #ff8800;
+            border-radius: 10px;
+            margin: 10px auto 0 auto;
+            overflow: hidden;
+        }
+        .barra-saldo-preenchimento {
+            height: 100%;
+            background-color: #f4a300;
+            border-radius: 10px;
+            width: 100%;
+            transition: width 0.5s ease;
+        }
+
+        #lista-itens {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        .item-card {
+            background-color: #fff;
+            border: 2px solid #ffc71e;
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            text-align: left;
+        }
+        .item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgb(244, 163, 0);
+            border-color: #f4a300;
+        }
+        .item-card .item-nome {
+            font-weight: 700;
+            color: #5c4400;
+            font-size: 16px;
+            flex: 1;
+            margin-right: 12px;
+        }
+        .item-card .item-preco {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            color: #f4a300;
+            white-space: nowrap;
+        }
+
+        #fundo-girassois {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .girassol {
+            position: absolute;
+            font-size: 50px;
+            bottom: -60px;
+            animation: flutuar 12s linear infinite;
+        }
+
+        .mensagem-erro {
+            background-color: #ffe0e0;
+            color: #c0392b;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 15px auto 0 auto;
+            font-weight: 700;
+            max-width: 90%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .mensagem-erro.aparecendo {
+            opacity: 1;
+        }
+
+        @keyframes flutuar {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+    
+        .girassol:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .girassol:nth-child(2) { left: 25%; animation-delay: 2s; }
+        .girassol:nth-child(3) { left: 45%; animation-delay: 4s; }
+        .girassol:nth-child(4) { left: 60%; animation-delay: 6s; }
+        .girassol:nth-child(5) { left: 75%; animation-delay: 8s; }
+        .girassol:nth-child(6) { left: 90%; animation-delay: 10s; }
+        .girassol:nth-child(7) { left: 18%; animation-delay: 5s; }
+        .girassol:nth-child(8) { left: 52%; animation-delay: 9s; }
+        .girassol:nth-child(9) { left: 82%; animation-delay: 5s; }
+        .girassol:nth-child(10) { left: 35%; animation-delay: 7s; }
+
+    </style>
+</head>
+<body>
+
+    <div id="fundo-girassois">
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+        <span class="girassol">🌻</span>
+    </div>
+
+    <div class="card" id="tela-inicial">
+
+        <h1> Pedido Oficial de Desculpas</h1>
+        <p class="nivel-label">Saldo disponível: R$ <span id="saldo-inicial">500</span></p>
+        <div class="barra-saldo-fundo">
+            <div class="barra-saldo-preenchimento" id="barra-inicial"></div>
+        </div>
+        <p class="frase-personagem">Eu fiz besteira... mas vim preparado </p>
+        <img src="personagem.png" alt="Personagem segurando um girassol" width="250">
+
+        <p>Qual o nível da burrada?</p>
+        <input type="range" id="slider-nivel" min="0" max="10" value="0" oninput="escolherNivel(this.value)">
+        <p id="reacao"></p>
+        <p class="nivel-label">Nível atual: <span id="numero-nivel">0</span></p>
+
+        <button onclick="mostrarItens()">Calcular punição</button>
+
+    </div>
+
+    <div class="card" id="tela-itens" style="display: none;">
+        <h1>🛒 Escolha sua compensação</h1>
+        <p class="nivel-label">Saldo: R$ <span id="saldo">500</span></p>
+        <div class="barra-saldo-fundo">
+            <div class="barra-saldo-preenchimento" id="barra-itens"></div>
+        </div>
+        <div id="lista-itens"></div>
+        <p class="mensagem-erro" id="mensagem-erro"></p>
+        <button onclick="voltarParaInicio()">Voltar</button>
+    </div>
+
+    <div class="card" id="tela-confirmacao" style="display: none;">
+        <h1> Ótima escolha!</h1>
+        <img src="personagem.png" alt="Personagem feliz" width="200">
+        <p id="item-escolhido"></p>
+        <p class="nivel-label">Saldo restante: R$ <span id="saldo-final"></span></p>
+        <p id="mensagem-saldo-zerado"></p>
+        <p class="frase-personagem">espero não precisar usar o que sobrou </p>
+        <p>Pra combinar os detalhes desse mimo, é só me chamar no WhatsApp</p>
+        <p class="aviso">Seu pedido foi registrado! Vou cumprir em até 24h (para pedidos grandes o tempo fica a combinar)</p>
+        <button onclick="voltarInicio()">Voltar ao início</button>
+    </div>
+
+    <script>
+
+        const frases = [
+            "Se ta no nível 0, nem preciso me desculpar, né?",
+            "também não foi tão ruim, né?",
+            "Foi mal, vacilei",
+            "Me passei, desculpa",
+            "Errei, fui mlk",
+            "Ta, isso te pegou mesmo né?",
+            "Caguei no pau, me desculpa",
+            "Tô fodido, né?",
+            "Merda demais pra pedir desculpas, mas aqui estou",
+            "Nesse ponto, eu já tô escrevendo meu testamento.",
+            "Se você chegou até o nível 10, significa que eu fiz uma besteira enorme. Não quero diminuir o que aconteceu nem fingir que tá tudo bem. Só quero que você saiba que me arrependo de verdade."
+        ];
+
+        let saldo = 0;
+        const SALDO_MAXIMO = 500;
+
+        const itensPorNivel = {
+            0:  [ { nome: "Um pedido de desculpas", preco: 0 }, { nome: "Abraço apertado", preco: 5 } ],
+            1:  [ { nome: "Um beijo cai bem?", preco: 8 }, { nome: "Musicas que me lembram você ou presente a mão", preco: 10 } ],
+            2:  [ { nome: "Chocolate da sua escolha", preco: 15 }, { nome: "Quer ir tomar café junto?", preco: 20 } ],
+            3:  [ { nome: "Copão de açai", preco: 25 }, { nome: "Bolo da sua preferência", preco: 22 } ],
+            4:  [ { nome: "Sessão de cinema", preco: 50 }, { nome: "Buquê de girassóis", preco: 45 } ],
+            5:  [ { nome: "Pizza a dois", preco: 70 }, { nome: "Até 3 itens das coisas que você comeria pra sempre", preco: 90 } ],
+            6:  [ { nome: "Visita surpresa (não contarei o dia, mas irei no shopping te ver e levarei mimo)", preco: 80 }, { nome: "Vinho de presente", preco: 60 } ],
+            7:  [ { nome: "Perfume/body splash", preco: 150 }, { nome: "Maquiagem", preco: 130 } ],
+            8:  [ { nome: "Japa onde quiser", preco: 300 }, { nome: "Passeio surpresa", preco: 180 } ],
+            9:  [ { nome: "pixzinho", preco: 300 }, { nome: "Dia de spa", preco: 250 } ],
+            10: [ { nome: "Fim de semana onde você quiser", preco: 500 }, { nome: "Viagem surpresa", preco: 450 } ]
+        };
+
+        function escolherNivel(nivel) {
+            const reacao = document.getElementById("reacao");
+            reacao.textContent = frases[nivel];
+
+            const numeroNivel = document.getElementById("numero-nivel");
+            numeroNivel.textContent = nivel;
+        }
+
+        function atualizarBarras() {
+            let porcentagem = (saldo / SALDO_MAXIMO) * 100;
+            if (porcentagem < 0) {
+                porcentagem = 0;
+            }
+            if (porcentagem > 100) {
+                porcentagem = 100;
+            }
+            const barraInicial = document.getElementById("barra-inicial");
+            const barraItens = document.getElementById("barra-itens");
+            if (barraInicial) {
+                barraInicial.style.width = porcentagem + "%";
+            }
+            if (barraItens) {
+                barraItens.style.width = porcentagem + "%";
+            }
+        }
+
+       
+        function trocarTela(idEsconder, idMostrar) {
+            const telaEsconder = document.getElementById(idEsconder);
+            const telaMostrar = document.getElementById(idMostrar);
+
+            telaEsconder.classList.add("escondendo");
+
+            setTimeout(function () {
+                telaEsconder.style.display = "none";
+                telaEsconder.classList.remove("escondendo");
+
+                telaMostrar.style.display = "block";
+                telaMostrar.classList.add("escondendo");
+                // força o navegador a aplicar o opacity 0 antes de animar de volta
+                void telaMostrar.offsetWidth;
+                telaMostrar.classList.remove("escondendo");
+            }, 400);
+        }
+
+        function mostrarItens() {
+            document.getElementById("saldo").textContent = saldo;
+            atualizarBarras();
+
+            const nivel = document.getElementById("slider-nivel").value;
+            const itens = itensPorNivel[nivel];
+
+            let html = "";
+            for (let i = 0; i < itens.length; i++) {
+                html = html
+                    + "<div class='item-card' onclick='comprar(" + itens[i].preco + ", \"" + itens[i].nome + "\")'>"
+                    +   "<span class='item-nome'>" + itens[i].nome + "</span>"
+                    +   "<span class='item-preco'>R$ " + itens[i].preco + "</span>"
+                    + "</div>";
+            }
+            document.getElementById("lista-itens").innerHTML = html;
+
+            trocarTela("tela-inicial", "tela-itens");
+        }
+
+        async function comprar(preco, nome) {
+            try {
+                const resposta = await fetch("http://localhost:8080/comprar", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ preco: preco, nome: nome })
+                });
+
+                if (!resposta.ok) {
+                    const erro = await resposta.text();
+                    mostrarErro(erro);
+                    return;
+                }
+
+                await carregarSaldo();
+
+                document.getElementById("item-escolhido").textContent = "Você escolheu: " + nome + " (R$ " + preco + ")";
+                document.getElementById("saldo-final").textContent = saldo;
+
+                if (saldo <= 0) {
+                    document.getElementById("mensagem-saldo-zerado").textContent = "Seu saldo acabou, mas não fique triste — a ferramenta de desculpas mais importante (eu) estará disponível até o saldo ser resetado ";
+                } else {
+                    document.getElementById("mensagem-saldo-zerado").textContent = "";
+                }
+
+                trocarTela("tela-itens", "tela-confirmacao");
+            } catch (erro) {
+                console.error("Erro ao comprar:", erro);
+                alert("Erro ao conectar com o servidor.");
+            }
+        }
+
+        function voltarInicio() {
+            document.getElementById("saldo-inicial").textContent = saldo;
+            atualizarBarras();
+            trocarTela("tela-confirmacao", "tela-inicial");
+        }
+
+        function voltarParaInicio() {
+            trocarTela("tela-itens", "tela-inicial");
+        }
+        
+        function mostrarErro(texto) {
+            const caixa = document.getElementById("mensagem-erro");
+            caixa.textContent = texto;
+            caixa.classList.add("aparecendo");
+
+            setTimeout(function () {
+                caixa.classList.remove("aparecendo");
+            }, 4000);
+        }
+
+        async function carregarSaldo() {
+            try {
+                const resposta = await fetch("http://localhost:8080/saldo");
+                saldo = Number(await resposta.text());
+                document.getElementById("saldo-inicial").textContent = saldo;
+
+                const saldoItens = document.getElementById("saldo");
+                if (saldoItens) {
+                    saldoItens.textContent = saldo;
+                }
+                atualizarBarras();
+            } catch (erro) {
+                console.error("Erro ao buscar saldo:", erro);
+                document.getElementById("saldo-inicial").textContent = "indisponível";
+            }
+        }
+
+        // busca o saldo do back-end assim que a página abre pra n vazio essa merda
+        carregarSaldo();
+        escolherNivel(0);
+
+    </script>
+</body>
+</html>
